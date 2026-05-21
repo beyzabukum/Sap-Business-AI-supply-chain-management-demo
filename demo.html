@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAP Business AI — Supply Chain Demo</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#f5f5f4;--text:#1a1a18;--muted:#6b6b67;
+  --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.25);
+  --info-bg:#e6f1fb;--info-text:#0c447c;--info-border:#378add;
+  --success-bg:#eaf3de;--success-text:#27500a;--success-border:#639922;
+  --warn-bg:#faeeda;--warn-text:#633806;--warn-border:#ba7517;
+  --danger-bg:#fcebeb;--danger-text:#791f1f;--danger-border:#e24b4a;
+  --radius:8px;--radius-lg:12px
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1c1a;--bg2:#252523;--text:#e8e6df;--muted:#9c9a92;
+    --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.2);
+    --info-bg:#042c53;--info-text:#b5d4f4;--info-border:#185fa5;
+    --success-bg:#173404;--success-text:#c0dd97;--success-border:#3b6d11;
+    --warn-bg:#412402;--warn-text:#fac775;--warn-border:#854f0b;
+    --danger-bg:#501313;--danger-text:#f7c1c1;--danger-border:#a32d2d;
+  }
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg2);color:var(--text);font-size:14px;line-height:1.5;min-height:100vh}
+.container{max-width:860px;margin:0 auto;padding:2rem 1rem 4rem}
+.top-bar{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top-title{font-size:15px;font-weight:500}
+.top-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-blue{background:var(--info-bg);color:var(--info-text)}
+.badge-green{background:var(--success-bg);color:var(--success-text)}
+.badge-warn{background:var(--warn-bg);color:var(--warn-text)}
+.badge-red{background:var(--danger-bg);color:var(--danger-text)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1rem}
+@media(max-width:480px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.mc{background:var(--bg);border-radius:var(--radius);padding:.75rem;text-align:center}
+.mc-num{font-size:22px;font-weight:500;color:var(--info-text)}
+.mc-num.green{color:var(--success-text)}
+.mc-num.warn{color:var(--warn-text)}
+.mc-num.red{color:var(--danger-text)}
+.mc-label{font-size:11px;color:var(--muted);margin-top:2px}
+.section-label{font-size:11px;font-weight:500;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem}
+.scenario-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
+.sc{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:0.5px solid var(--border);background:var(--bg);color:var(--muted);transition:all .2s}
+.sc:hover{background:var(--bg2)}
+.sc.active{background:var(--info-bg);color:var(--info-text);border-color:var(--info-border)}
+.node-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:.75rem 1rem;margin-bottom:.75rem;cursor:pointer;transition:border-color .2s,background .2s}
+.node-card:hover{border-color:var(--info-border)}
+.node-card.selected{border-color:var(--info-border);background:var(--info-bg)}
+.node-card.anomaly{border-color:var(--danger-border);background:var(--danger-bg)}
+.node-card.warning{border-color:var(--warn-border);background:var(--warn-bg)}
+.node-card.ok{border-color:var(--success-border);background:var(--success-bg)}
+.nc-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.nc-icon{font-size:18px;color:var(--info-text)}
+.nc-icon.anomaly{color:var(--danger-text)}
+.nc-icon.warning{color:var(--warn-text)}
+.nc-icon.ok{color:var(--success-text)}
+.nc-title{font-size:13px;font-weight:500}
+.nc-sub{font-size:11px;color:var(--muted)}
+.nc-stats{display:flex;gap:12px;margin-top:6px;flex-wrap:wrap}
+.nc-stat{font-size:11px;color:var(--muted)}
+.nc-stat strong{color:var(--text);font-weight:500}
+.prog-bar{height:6px;border-radius:3px;background:var(--border);margin:4px 0 2px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width .6s ease}
+.prog-fill.blue{background:var(--info-border)}
+.prog-fill.green{background:var(--success-border)}
+.prog-fill.warn{background:var(--warn-border)}
+.prog-fill.red{background:var(--danger-border)}
+.detail-panel{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:1rem}
+.dp-title{font-size:13px;font-weight:500;margin-bottom:.75rem;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ai-box{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:.75rem 1rem;margin-top:.75rem}
+.ai-head{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--info-text);margin-bottom:.5rem}
+.ai-text{font-size:12px;color:var(--muted);line-height:1.7;font-family:'Courier New',monospace}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:.75rem}
+.btn{padding:7px 16px;border-radius:var(--radius);font-size:12px;font-weight:500;cursor:pointer;border:0.5px solid var(--border2);background:var(--bg);color:var(--text);transition:all .2s;font-family:inherit}
+.btn:hover{background:var(--bg2)}
+.log-area{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:.75rem;max-height:150px;overflow-y:auto;font-family:'Courier New',monospace;font-size:11px;line-height:1.7;color:var(--muted)}
+.log-line.info{color:var(--info-text)}
+.log-line.ok{color:var(--success-text)}
+.log-line.warn{color:var(--warn-text)}
+.log-line.err{color:var(--danger-text)}
+@keyframes slide-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.slide-in{animation:slide-in .3s ease}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="top-bar">
+    <div>
+      <div class="top-title">
+        <i class="ti ti-package" style="font-size:16px;vertical-align:-2px;margin-right:6px"></i>
+        SAP Business AI — Supply Chain
+      </div>
+      <div class="top-sub">Live logistics monitoring &amp; AI decision support — from supplier to customer</div>
+    </div>
+    <span class="badge badge-blue">
+      <i class="ti ti-cpu" style="font-size:12px"></i> Joule AI active
+    </span>
+  </div>
+
+  <div class="metrics">
+    <div class="mc"><div class="mc-num green" id="m-ontime">94%</div><div class="mc-label">On-time delivery</div></div>
+    <div class="mc"><div class="mc-num" id="m-orders">1,284</div><div class="mc-label">Active orders</div></div>
+    <div class="mc"><div class="mc-num warn" id="m-alerts">3</div><div class="mc-label">AI alerts</div></div>
+    <div class="mc"><div class="mc-num" id="m-saved">$42K</div><div class="mc-label">Savings (this month)</div></div>
+  </div>
+
+  <div class="section-label">Choose a scenario</div>
+  <div class="scenario-row">
+    <div class="sc active" onclick="loadScenario('normal',this)">
+      <i class="ti ti-circle-check" style="font-size:12px;vertical-align:-1px;margin-right:4px"></i>Normal flow
+    </div>
+    <div class="sc" onclick="loadScenario('delay',this)">
+      <i class="ti ti-clock-exclamation" style="font-size:12px;vertical-align:-1px;margin-right:4px"></i>Delivery delay
+    </div>
+    <div class="sc" onclick="loadScenario('stock',this)">
+      <i class="ti ti-alert-triangle" style="font-size:12px;vertical-align:-1px;margin-right:4px"></i>Stock shortage
+    </div>
+    <div class="sc" onclick="loadScenario('fraud',this)">
+      <i class="ti ti-shield-exclamation" style="font-size:12px;vertical-align:-1px;margin-right:4px"></i>Supplier risk
+    </div>
+  </div>
+
+  <div class="section-label">Supply chain flow — click a node to inspect</div>
+  <div id="nodes-wrap"></div>
+  <div id="detail-wrap"></div>
+
+  <div class="detail-panel">
+    <div class="dp-title">
+      <i class="ti ti-terminal" style="font-size:15px;color:var(--info-text)"></i>
+      SAP AI system log
+    </div>
+    <div class="log-area" id="log-area"></div>
+  </div>
+
+</div>
+
+<script>
+const SCENARIOS = {
+  normal: {
+    label: 'Normal flow', alerts: 0, ontime: '97%',
+    nodes: [
+      {id:'supplier', icon:'ti-building-factory', title:'Supplier — Guven Textiles Inc.', sub:'Raw materials & semi-finished goods', status:'ok',
+        stats:[{l:'Score',v:'A+'},{l:'Delay',v:'0 days'},{l:'Quantity',v:'2,400 units'},{l:'Price',v:'$1.85/unit'}], prog:98, progClass:'green',
+        ai:{level:'ok', text:'> Supplier performance: EXCELLENT\n> Last 12 orders: 100% on time\n> Price deviation: -2% (favorable)\n> AI suggestion: Consider a long-term contract', actions:['Extend contract','Price analysis']}},
+      {id:'wh_in', icon:'ti-forklift', title:'Inbound warehouse — Central WH', sub:'Quality control & goods receipt', status:'ok',
+        stats:[{l:'Capacity',v:'72%'},{l:'Wait time',v:'4 hrs'},{l:'QC pass',v:'99.1%'},{l:'Rejected',v:'22 units'}], prog:72, progClass:'blue',
+        ai:{level:'ok', text:'> Quality control completed\n> 2,378 / 2,400 units accepted\n> 22 units minor defect → returned\n> AI note: Defect rate within normal range', actions:['QC report']}},
+      {id:'production', icon:'ti-settings', title:'Production planning — SAP PP/DS', sub:'AI-powered production optimization', status:'ok',
+        stats:[{l:'OEE',v:'88%'},{l:'Plan adherence',v:'96%'},{l:'Machines',v:'14/16 active'},{l:'Shifts',v:'3'}], prog:88, progClass:'green',
+        ai:{level:'ok', text:'> AI production forecast: 3,200 units/day\n> Machine 7 & 11: maintenance scheduled\n> Capacity optimization: +4% efficiency\n> AI suggestion: Shift plan is optimal', actions:['Production plan','Machine maintenance']}},
+      {id:'wh_out', icon:'ti-packages', title:'Outbound warehouse — Distribution Center', sub:'Packaging & shipment preparation', status:'ok',
+        stats:[{l:'Orders',v:'1,284'},{l:'Ready',v:'1,201'},{l:'Pick rate',v:'340/hr'},{l:'Error',v:'0.3%'}], prog:94, progClass:'blue',
+        ai:{level:'ok', text:'> Order fulfillment rate: 93.5%\n> AI forecast: all orders ready today\n> Route optimization: 8% fuel saving\n> AI suggestion: Standard shipment approved', actions:['Approve shipment','View routes']}},
+      {id:'delivery', icon:'ti-truck', title:'Delivery & logistics — DHL / FedEx', sub:'Last-mile delivery tracking', status:'ok',
+        stats:[{l:'Vehicles',v:'47 active'},{l:'On time',v:'97%'},{l:'Delivered',v:'1,156 today'},{l:'Returns',v:'12'}], prog:97, progClass:'green',
+        ai:{level:'ok', text:'> All vehicles on route\n> Average ETA deviation: 12 min\n> Customer satisfaction: 4.8/5\n> AI suggestion: No action needed, flow is normal', actions:['Live tracking']}}
+    ]
+  },
+  delay: {
+    label: 'Delivery delay', alerts: 3, ontime: '71%',
+    nodes: [
+      {id:'supplier', icon:'ti-building-factory', title:'Supplier — Guven Textiles Inc.', sub:'Raw materials & semi-finished goods', status:'ok',
+        stats:[{l:'Score',v:'A+'},{l:'Delay',v:'0 days'},{l:'Quantity',v:'2,400 units'},{l:'Price',v:'$1.85/unit'}], prog:98, progClass:'green',
+        ai:{level:'ok', text:'> Supplier: no issues\n> Raw material delivery: on time', actions:['Details']}},
+      {id:'wh_in', icon:'ti-forklift', title:'Inbound warehouse — Central WH', sub:'Quality control & goods receipt', status:'ok',
+        stats:[{l:'Capacity',v:'68%'},{l:'Wait time',v:'5 hrs'},{l:'QC pass',v:'98.8%'},{l:'Rejected',v:'28 units'}], prog:68, progClass:'blue',
+        ai:{level:'ok', text:'> Receiving process normal\n> AI anomaly: none', actions:['QC report']}},
+      {id:'production', icon:'ti-settings', title:'Production planning — SAP PP/DS', sub:'AI-powered production optimization', status:'warning',
+        stats:[{l:'OEE',v:'61%'},{l:'Plan adherence',v:'74%'},{l:'Machines',v:'9/16 active'},{l:'Delay',v:'+2 days'}], prog:61, progClass:'warn',
+        ai:{level:'warn', text:'> WARNING: OEE 61% — below critical threshold!\n> 7 machines down / under maintenance\n> Production plan is 2 days behind\n> AI suggestion: Call emergency maintenance team\n>              Activate backup supplier\n>              Send proactive alerts to customers', actions:['Request maintenance','Backup capacity','Notify customers']}},
+      {id:'wh_out', icon:'ti-packages', title:'Outbound warehouse — Distribution Center', sub:'Packaging & shipment preparation', status:'anomaly',
+        stats:[{l:'Orders',v:'1,284'},{l:'Ready',v:'741'},{l:'Missing',v:'543'},{l:'Delay',v:'+2 days'}], prog:58, progClass:'red',
+        ai:{level:'err', text:'> CRITICAL: 543 orders not ready\n> Production delay has spread downstream\n> AI suggestion: Create priority customer list\n>              Approve partial shipments\n>              Stock transfer: Dallas WH → Central\n> Estimated resolution: 18 hours', actions:['Priority list','Stock transfer','Partial shipment']}},
+      {id:'delivery', icon:'ti-truck', title:'Delivery & logistics — DHL / FedEx', sub:'Last-mile delivery tracking', status:'anomaly',
+        stats:[{l:'Vehicles',v:'31 active'},{l:'On time',v:'71%'},{l:'Delayed',v:'372 orders'},{l:'Risk',v:'HIGH'}], prog:71, progClass:'red',
+        ai:{level:'err', text:'> 372 orders at risk of delay\n> AI estimated penalty cost: $18,600\n> AI suggestion: Activate express shipping\n>              Update customer CRM records\n>              Prepare SLA breach report\n> Warning: 14 premium customers affected', actions:['Express shipping','Update CRM','SLA report']}}
+    ]
+  },
+  stock: {
+    label: 'Stock shortage', alerts: 2, ontime: '83%',
+    nodes: [
+      {id:'supplier', icon:'ti-building-factory', title:'Supplier — Guven Textiles Inc.', sub:'Raw materials & semi-finished goods', status:'anomaly',
+        stats:[{l:'Score',v:'B'},{l:'Delay',v:'+5 days'},{l:'Capacity',v:'40%'},{l:'Risk',v:'HIGH'}], prog:40, progClass:'red',
+        ai:{level:'err', text:'> CRITICAL: Supplier has capacity problems\n> Raw material delivery will be 5 days late\n> Alternative supplier search started\n> AI found 3 alternative suppliers:\n>   → Atlas Textiles: A- score, +8% cost\n>   → Silk Industry: B+ score, +3% cost\n>   → Global Fab.: A score, +15% cost', actions:['Alternative supplier','Emergency order']}},
+      {id:'wh_in', icon:'ti-forklift', title:'Inbound warehouse — Central WH', sub:'Quality control & goods receipt', status:'warning',
+        stats:[{l:'Stock',v:'LOW'},{l:'Safety stock',v:'12%'},{l:'Remaining',v:'3 days'},{l:'Replenishment',v:'Delayed'}], prog:12, progClass:'red',
+        ai:{level:'warn', text:'> WARNING: Safety stock at critical level\n> Current stock: enough for 3 days\n> Normal level: 14 days of safety stock\n> AI suggestion: Place emergency supply order\n>              Adjust production priority', actions:['Emergency order','Stock report']}},
+      {id:'production', icon:'ti-settings', title:'Production planning — SAP PP/DS', sub:'AI-powered production optimization', status:'warning',
+        stats:[{l:'OEE',v:'79%'},{l:'Raw material',v:'3 days'},{l:'Risk',v:'MEDIUM'},{l:'Plan',v:'Revised'}], prog:79, progClass:'warn',
+        ai:{level:'warn', text:'> Production will stop in 3 days\n> AI production plan has been revised\n> High-priority products moved forward\n> AI suggestion: Switch to accelerated mode\n>              Sort by stock availability', actions:['View plan']}},
+      {id:'wh_out', icon:'ti-packages', title:'Outbound warehouse — Distribution Center', sub:'Packaging & shipment preparation', status:'ok',
+        stats:[{l:'Orders',v:'1,284'},{l:'Ready',v:'1,180'},{l:'Allocation',v:'Priority'},{l:'Flow',v:'Normal'}], prog:92, progClass:'green',
+        ai:{level:'ok', text:'> Current stock covers orders\n> AI allocation: premium customers first\n> Critical in 3 days — preparations ongoing', actions:['Allocation plan']}},
+      {id:'delivery', icon:'ti-truck', title:'Delivery & logistics — DHL / FedEx', sub:'Last-mile delivery tracking', status:'ok',
+        stats:[{l:'Vehicles',v:'44 active'},{l:'On time',v:'83%'},{l:'Delivered',v:'1,067 today'},{l:'Returns',v:'18'}], prog:83, progClass:'blue',
+        ai:{level:'ok', text:'> Delivery is running normally\n> Capacity will drop in 3 days\n> Proactive customer notifications planned', actions:['Live tracking']}}
+    ]
+  },
+  fraud: {
+    label: 'Supplier risk', alerts: 1, ontime: '89%',
+    nodes: [
+      {id:'supplier', icon:'ti-building-factory', title:'NEW Supplier — Kita Trading Ltd.', sub:'Raw materials & semi-finished goods', status:'anomaly',
+        stats:[{l:'Score',v:'?'},{l:'Registered',v:'6 months'},{l:'Order value',v:'$240K'},{l:'Risk',v:'CRITICAL'}], prog:15, progClass:'red',
+        ai:{level:'err', text:'> CRITICAL ANOMALY DETECTED\n> Supplier registration age: only 6 months\n> Order value: unusually high\n> Tax ID verification: FAILED\n> Address verification: FAILED\n> Risk score: 94/100 (CRITICAL)\n> AI suggestion: STOP THIS ORDER\n>              Freeze the payment\n>              Notify the legal department', actions:['Stop order','Notify legal','Risk report']}},
+      {id:'wh_in', icon:'ti-forklift', title:'Inbound warehouse — Central WH', sub:'Quality control & goods receipt', status:'ok',
+        stats:[{l:'Capacity',v:'71%'},{l:'Wait time',v:'4 hrs'},{l:'QC pass',v:'99.2%'},{l:'Rejected',v:'19 units'}], prog:71, progClass:'blue',
+        ai:{level:'ok', text:'> If risky supplier goods arrive:\n> AI instruction: quarantine all items\n> Now: processing goods from normal suppliers', actions:['QC report']}},
+      {id:'production', icon:'ti-settings', title:'Production planning — SAP PP/DS', sub:'AI-powered production optimization', status:'ok',
+        stats:[{l:'OEE',v:'87%'},{l:'Plan adherence',v:'94%'},{l:'Machines',v:'14/16 active'},{l:'Risk',v:'Low'}], prog:87, progClass:'green',
+        ai:{level:'ok', text:'> Production running normally\n> Risky supplier has no impact yet\n> Backup supplier has been activated', actions:['Production plan']}},
+      {id:'wh_out', icon:'ti-packages', title:'Outbound warehouse — Distribution Center', sub:'Packaging & shipment preparation', status:'ok',
+        stats:[{l:'Orders',v:'1,284'},{l:'Ready',v:'1,198'},{l:'Pick rate',v:'335/hr'},{l:'Error',v:'0.3%'}], prog:93, progClass:'blue',
+        ai:{level:'ok', text:'> Shipment is running normally\n> No impact from supplier risk yet', actions:['Approve shipment']}},
+      {id:'delivery', icon:'ti-truck', title:'Delivery & logistics — DHL / FedEx', sub:'Last-mile delivery tracking', status:'ok',
+        stats:[{l:'Vehicles',v:'45 active'},{l:'On time',v:'89%'},{l:'Delivered',v:'1,124 today'},{l:'Returns',v:'14'}], prog:89, progClass:'green',
+        ai:{level:'ok', text:'> Delivery is normal\n> AI monitoring active — tracking the risk', actions:['Live tracking']}}
+    ]
+  }
+};
+
+let currentScenario = 'normal';
+const logs = [];
+
+function addLog(text, type='info') {
+  const now = new Date();
+  const ts = now.toTimeString().slice(0,8);
+  logs.unshift({ts, text, type});
+  if(logs.length > 40) logs.pop();
+  const el = document.getElementById('log-area');
+  el.innerHTML = logs.map(l=>`<div class="log-line ${l.type}">[${l.ts}] ${l.text}</div>`).join('');
+}
+
+function statusBadge(status) {
+  if(status==='ok') return '<span class="badge badge-green" style="margin-left:6px">Normal</span>';
+  if(status==='warning') return '<span class="badge badge-warn" style="margin-left:6px">Warning</span>';
+  if(status==='anomaly') return '<span class="badge badge-red" style="margin-left:6px">Anomaly</span>';
+  return '';
+}
+
+function renderNodes(key) {
+  const sc = SCENARIOS[key];
+  const wrap = document.getElementById('nodes-wrap');
+  wrap.innerHTML = sc.nodes.map((n,i) => `
+    <div class="node-card ${n.status} slide-in" id="nc-${n.id}" onclick="selectNode('${n.id}')" style="animation-delay:${i*0.06}s">
+      <div class="nc-head">
+        <i class="ti ${n.icon} nc-icon ${n.status}"></i>
+        <div style="flex:1">
+          <div class="nc-title">${n.title}${statusBadge(n.status)}</div>
+          <div class="nc-sub">${n.sub}</div>
+        </div>
+        <i class="ti ti-chevron-right" style="font-size:14px;color:var(--muted)"></i>
+      </div>
+      <div class="prog-bar"><div class="prog-fill ${n.progClass}" style="width:${n.prog}%"></div></div>
+      <div class="nc-stats">
+        ${n.stats.map(s=>`<div class="nc-stat">${s.l}: <strong>${s.v}</strong></div>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectNode(nodeId) {
+  const sc = SCENARIOS[currentScenario];
+  const node = sc.nodes.find(n=>n.id===nodeId);
+  if(!node) return;
+
+  document.querySelectorAll('.node-card').forEach(el=>el.classList.remove('selected'));
+  const card = document.getElementById('nc-'+nodeId);
+  if(card) card.classList.add('selected');
+
+  const ai = node.ai;
+  const levelClass = ai.level==='ok'?'badge-green':ai.level==='warn'?'badge-warn':'badge-red';
+  const levelLabel = ai.level==='ok'?'All clear':'Anomaly detected';
+
+  document.getElementById('detail-wrap').innerHTML = `
+    <div class="detail-panel slide-in">
+      <div class="dp-title">
+        <i class="ti ti-cpu" style="font-size:15px;color:var(--info-text)"></i>
+        Joule AI analysis — ${node.title}
+        <span class="badge ${levelClass}" style="margin-left:auto">${levelLabel}</span>
+      </div>
+      <div class="ai-box">
+        <div class="ai-head">
+          <i class="ti ti-sparkles" style="font-size:13px"></i> AI output
+        </div>
+        <div class="ai-text">${ai.text.replace(/\n/g,'<br>')}</div>
+        <div class="btn-row">
+          ${ai.actions.map(a=>`<button class="btn" onclick="alert('Action started: ${a}')">${a} ↗</button>`).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+
+  addLog(`[Joule AI] Selected: ${node.title} — analysis complete`, ai.level==='err'?'err':ai.level==='warn'?'warn':'ok');
+}
+
+function loadScenario(key, el) {
+  currentScenario = key;
+  document.getElementById('detail-wrap').innerHTML = '';
+  document.querySelectorAll('.sc').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active');
+
+  const sc = SCENARIOS[key];
+  document.getElementById('m-alerts').textContent = sc.alerts;
+  document.getElementById('m-ontime').textContent = sc.ontime;
+  const alertEl = document.getElementById('m-alerts');
+  alertEl.className = 'mc-num ' + (sc.alerts===0?'green':sc.alerts<=2?'warn':'red');
+
+  renderNodes(key);
+  addLog(`[System] Scenario loaded: "${sc.label}"`, 'info');
+  if(sc.alerts>0) addLog(`[Joule AI] ${sc.alerts} anomaly detected — click nodes to inspect`, 'warn');
+  else addLog('[Joule AI] All supply chain nodes running normally', 'ok');
+}
+
+renderNodes('normal');
+addLog('[System] SAP Business AI Supply Chain started', 'info');
+addLog('[Joule AI] All nodes monitored — no anomalies found', 'ok');
+addLog('[System] 1,284 active orders being tracked', 'info');
+</script>
+</body>
+</html>
